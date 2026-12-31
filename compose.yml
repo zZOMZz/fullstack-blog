@@ -1,10 +1,18 @@
 name: blog
 services:
+  nginx:
+    image: nginx:1.30-alpine
+    ports:
+      - 127.0.0.1:8080:80
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
   web:
     build: ./web
     image: blog-web:local
-    ports:
-      - "127.0.0.1:3000:3000"
     environment:
       - API_INTERNAL_URL=http://api:8000
     restart: unless-stopped
