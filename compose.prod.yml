@@ -1,0 +1,10 @@
+services:
+  web:
+    build: !reset null
+    image: ghcr.io/zzomzz/fullstack-blog-web:${IMAGE_TAG:?请在 .env 里设置 IMAGE_TAG}
+  api:
+    build: !reset null
+    image: ghcr.io/zzomzz/fullstack-blog-api:${IMAGE_TAG:?请在 .env 里设置 IMAGE_TAG} 
+  nginx:
+    ports: !override
+      - "80:80"
