@@ -79,11 +79,12 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/build-push-action@v7
         with:
-          context: .
+          context: ${{ matrix.app }}
           push: true
           tags: |
-            ghcr.io/zzomzz/fullstack-blog-${{ matrix.app}}
-          cache-from: type=gha
+            ghcr.io/zzomzz/fullstack-blog-${{ matrix.app}}:${{ github.sha }}
+            ghcr.io/zzomzz/fullstack-blog-${{ matrix.app}}:latest
+          cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
     
