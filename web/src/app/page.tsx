@@ -36,7 +36,7 @@ async function ServiceStatus() {
 export default function Home() {
   return (
     <main className="mx-auto max-w-xl px-6 py-24">
-      <h1 className="text-3xl font-bold">Hello World</h1>
+      <h1 className="text-3xl font-bold">欢迎～👏</h1>
       <p className="mt-3 mb-8 text-foreground/70">
         博客正在搭建中，各服务状态：
       </p>
