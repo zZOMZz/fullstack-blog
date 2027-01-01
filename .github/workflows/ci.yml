@@ -77,12 +77,18 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/login-action@v4
+        with:
+          registry: crpi-0fp52f7p687al618.cn-beijing.personal.cr.aliyuncs.com
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
       - uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.app }}
           push: true
           tags: |
             ghcr.io/zzomzz/fullstack-blog-${{ matrix.app}}:${{ github.sha }}
+            crpi-0fp52f7p687al618.cn-beijing.personal.cr.aliyuncs.com/keletang/fullstack-blog-${{ matrix.app}}:${{ github.sha }}
             ghcr.io/zzomzz/fullstack-blog-${{ matrix.app}}:latest
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}

@@ -1,10 +1,10 @@
 services:
   web:
     build: !reset null
-    image: ghcr.io/zzomzz/fullstack-blog-web:${IMAGE_TAG:?请在 .env 里设置 IMAGE_TAG}
+    image: crpi-0fp52f7p687al618.cn-beijing.personal.cr.aliyuncs.com/keletang/fullstack-blog-web:${IMAGE_TAG:?请在 .env 里设置 IMAGE_TAG}
   api:
     build: !reset null
-    image: ghcr.io/zzomzz/fullstack-blog-api:${IMAGE_TAG:?请在 .env 里设置 IMAGE_TAG} 
+    image: crpi-0fp52f7p687al618.cn-beijing.personal.cr.aliyuncs.com/keletang/fullstack-blog-api:${IMAGE_TAG:?请在 .env 里设置 IMAGE_TAG} 
   nginx:
     ports: !override
       - "80:80"
