@@ -8,3 +8,10 @@ services:
   nginx:
     ports: !override
       - "80:80"
+      - "443:443"
+    volumes: !override
+      - ./nginx/prod.d:/etc/nginx/conf.d:ro
+      - /var/www/certbot:/var/www/certbot:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+
+
