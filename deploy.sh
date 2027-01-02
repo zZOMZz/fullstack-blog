@@ -6,14 +6,37 @@ if [[ ! "$TAG" =~ ^[0-9a-f]{40}$ ]]; then
   echo "拒绝执行：需要 40 位的提交编号" >&2
   exit 1
 fi
+if [[ "$(id -un)" != deploy ]]; then
+  echo "拒绝执行：请用 deploy 用户运行" >&2
+  exit 1
+fi
+
+exec 9> "$HOME/deploy.lock"
+flock -n 9 || {
+  echo "另一个部署正在进行，没有做任何改动" >&2
+  exit 1
+}
 
 cd /opt/blog
 OLD_TAG=$(sed -n 's/^IMAGE_TAG=//p' .env)
 
+fetch_main() { timeout 60 git fetch --quiet origin main; }
+fetch_main || fetch_main || fetch_main || {
+  echo "连不上 GitHub，没有做任何改动" >&2
+  exit 1
+}
+if ! git merge-base --is-ancestor "$TAG" origin/main 2>/dev/null; then
+  echo "拒绝执行：$TAG 不是 main 上的提交" >&2
+  exit 1
+fi
+
 switch_to() {
-  sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=$1/" .env &&
+  git checkout --quiet --force --detach "$1" &&
+    sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=$1/" .env &&
     docker compose pull --quiet api web &&
-    docker compose up -d --wait --wait-timeout 120
+    docker compose up -d --wait --wait-timeout 120 &&
+    docker compose exec -T nginx nginx -tq &&
+    docker compose exec -T nginx nginx -s reload
 }
 
 if switch_to "$TAG"; then
