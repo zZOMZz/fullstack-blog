@@ -20,20 +20,23 @@ flock -n 9 || {
 cd /opt/blog
 OLD_TAG=$(sed -n 's/^IMAGE_TAG=//p' .env)
 
-fetch_main() { timeout 60 git fetch --quiet origin main; }
-fetch_main || fetch_main || fetch_main || {
-  echo "连不上 GitHub，没有做任何改动" >&2
-  exit 1
-}
-if ! git merge-base --is-ancestor "$TAG" origin/main 2>/dev/null; then
-  echo "拒绝执行：$TAG 不是 main 上的提交" >&2
+on_main() { git merge-base --is-ancestor "$TAG" origin/main 2>/dev/null; }
+for i in 1 2 3 4 5 6; do
+  if on_main; then break; fi
+  echo "从 GitHub 取配置，第 $i 次"
+  if timeout 20 git fetch --quiet origin main; then break; fi
+done
+if ! on_main; then
+  echo "没有做任何改动：连不上 GitHub，或 $TAG 不在 main 上" >&2
   exit 1
 fi
 
 switch_to() {
   git checkout --quiet --force --detach "$1" &&
     sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=$1/" .env &&
-    docker compose pull --quiet api web &&
+    echo "下载镜像 $1" &&
+    timeout 600 docker compose pull --quiet api web &&
+    echo "启动，等待健康检查" &&
     docker compose up -d --wait --wait-timeout 120 &&
     docker compose exec -T nginx nginx -tq &&
     docker compose exec -T nginx nginx -s reload
